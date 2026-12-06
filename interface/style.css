@@ -1,0 +1,43 @@
+:root {
+    --face-aspect-ratio: 3 / 4;
+
+    --body-color: #5ea797;
+    --face-color: #c0ffcc;
+
+    --bezel-radius: 50px;
+    --bezel: 80px;
+}
+
+body {
+    width: 100vw;
+    height: 100vh;
+    margin: 0px;
+    padding: 0px;
+
+    /* Hide non-face area with body */
+    background-color: var(--body-color);
+
+    position: absolute;
+}
+
+#face {
+    background: var(--face-color);
+
+    width: calc(100% - 2 * var(--bezel));
+    aspect-ratio: var(--face-aspect-ratio);
+    border-radius: var(--bezel-radius);
+
+    /* Center face vertically + horizontally */
+    margin: var(--bezel) 0px;
+    position: absolute;
+    /* top: 50%; */
+    left: 50%;
+    translate: -50% 0;
+
+    overflow: hidden;
+}
+
+.face-img-full {
+    width: 100%;
+    height: 100%;
+}

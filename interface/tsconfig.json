@@ -1,0 +1,15 @@
+{
+    "compilerOptions": {
+        "target": "esnext",
+        "module": "esnext",
+        "lib": ["esnext", "DOM"],
+        "moduleResolution": "bundler",
+        "sourceMap": true,
+        "outDir": "dist",
+        "strict": true,
+        "allowJs": true,
+        "allowSyntheticDefaultImports": true,
+
+        "types": ["vite/client"]
+    }
+}

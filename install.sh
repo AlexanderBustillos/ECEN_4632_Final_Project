@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+
+(
+    cd interfaces
+    npm i
+)
+
+(
+    cd processing
+    pip install -r requirements.txt
+)
+
+(
+    cd processing/zipformer
+    
+    # Download
+    wget https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2
+
+    # Unpack
+    tar xvf sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2
+    mv sherpa-onnx-streaming-zipformer-en-2023-06-26/* .
+
+    # Cleanup
+    rm -r sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2 sherpa-onnx-streaming-zipformer-en-2023-06-26
+
+)
