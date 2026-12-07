@@ -4,6 +4,7 @@ Server for interfacing with the frontend via websockets
 
 from fastapi import FastAPI, WebSocket
 import numpy as np
+import whois
 from pathlib import Path
 from audiodata import AudioData
 from stt import STT
@@ -23,11 +24,12 @@ async def websocket_endpoint(websocket: WebSocket):
             samples = np.frombuffer(data, dtype=np.float32)
             ad = AudioData(samples, 44100) # Assume 44.1 kHz sample rate
 
-            text = stt.feed(ad)
+            # text = stt.feed(ad)
 
             # print(stt.is_talking)
-            if (text is not None):
-                print(text)
-
+            # if (text is not None):
+            #     print(text)
+            whois.whois(ad)
+            
     except Exception as e:
         print(f"Connection closed: {e}")
