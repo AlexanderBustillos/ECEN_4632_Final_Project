@@ -6,11 +6,11 @@ Authors: Nicholas Toutges, Alexander Bustillos
 Adress: https://github.com/AlexanderBustillos/ECEN_4632_Final_Project
 
 # Introduction
-Clearly explain the problem you are trying to solve.
+People use large language models every day to interact with their lives, work, and personal projects. To further the parasocial relationship, the goal in this project is to create a robot that you are 
+able to speak with directly. Interacting with this robot would work similarly to talking with an actual living person, allowing you to create a deeper relationship with a LLM.
+Ollama is the open source LLM that the project uses to interface with the world. Ollama lets you download, run, and manage LLM's allowing you to self host the model directly onto your computer.
+For this project Ollama will run entirely  on a Raspberry Pi 5 using Python to store information, prompt the chatbot, and find out who is speaking. The Raspberry PI will also talk to a phone using web sockets to take in information from a phones microphone, and output information through a phones screen and speaker. The main challenges in this project will be using DSP to create a function that is able to detect/differentiate between different voices. 
 
-Describe the context, motivation, and main challenges.
-
-Provide relevant background information.
 
 Include references to papers, books, websites, or other resources that support your work.
 
