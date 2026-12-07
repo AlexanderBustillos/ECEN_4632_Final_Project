@@ -6,12 +6,13 @@ Convert text to PCM speech, using authentic 8-bit sound
 from samtts import SamTTS
 import numpy as np
 from audiodata import AudioData
+import tempfile
+from scipy.io import wavfile
 
 class TTS():
 
     last: str = ""
     sam: SamTTS
-    chunks: list[np.uint8] = []
 
     def __init__(self):
         self.sam = SamTTS()
@@ -37,29 +38,14 @@ class TTS():
             self.last = full[i+1:] # 
             full = full[:i]
 
-        self.sam.play(full, play_audio_data=self.capture_audio)
+        with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
+            path = tmp.name
 
-        # Return and reset chunk accumulator
-        chunks = self.chunks
-        self.chunks = []
-        return np.concatenate(chunks)
+            # Save WAV file to temporary location
+            self.sam.save(full, path)
 
-    def capture_audio(
-        self,
-        audio_data: bytes | bytearray,
-        num_channels: int = 1,
-        bytes_per_sample: int = 1,
-        sample_rate: int = 22050,
-    ):
-        # SAM outputs 8-bit unsigned PCM (values 0 to 255)
-        arr = np.frombuffer(audio_data, dtype=np.uint8)
-        self.chunks.append(arr)
+            sample_rate, audio = wavfile.read(path)
+            return AudioData(audio, sample_rate)
 
     def reset(self):
         self.last = ""
-
-        
-
-
-
-

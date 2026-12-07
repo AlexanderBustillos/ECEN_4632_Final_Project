@@ -14,3 +14,6 @@ class AudioData:
 
     # The sampling frequency of the above audio data
     fs: int
+
+    def copy(self):
+        return AudioData(self.y.copy(), self.fs)

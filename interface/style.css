@@ -4,8 +4,8 @@
     --body-color: #5ea797;
     --face-color: #c0ffcc;
 
-    --bezel-radius: 50px;
-    --bezel: 80px;
+    --bezel-radius: 20px;
+    --bezel: 30px;
 }
 
 body {
