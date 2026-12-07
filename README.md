@@ -1,54 +1,94 @@
 # ECEN_4632_Final_Project
 Introduction to digital signal processing final project. The goal is to create a robot using a Raspberry PI that can use voice recognition combined with a self hosted LLM to interact with people.
 
-# Title: ChatBot Takeover using a Raspberry PI !
+# Title: Chat Bot Takeover using a Raspberry PI​ !
 Authors: Nicholas Toutges, Alexander Bustillos
 Adress: https://github.com/AlexanderBustillos/ECEN_4632_Final_Project
 
 # Introduction
-People use large language models every day to interact with their lives, work, and personal projects. To further the parasocial relationship, the goal in this project is to create a robot that you are 
-able to speak with directly. Interacting with this robot would work similarly to talking with an actual living person, allowing you to create a deeper relationship with a LLM.
-Ollama is the open source LLM that the project uses to interface with the world. Ollama lets you download, run, and manage LLM's allowing you to self host the model directly onto your computer.
-For this project Ollama will run entirely  on a Raspberry Pi 5 using Python to store information, prompt the chatbot, and find out who is speaking. The Raspberry PI will also talk to a phone using web sockets to take in information from a phones microphone, and output information through a phones screen and speaker. The main challenges in this project will be using DSP to create a function that is able to detect/differentiate between different voices. 
-
-
-Include references to papers, books, websites, or other resources that support your work.
+People use large language models every day to interact with their lives, work, and personal projects. To further the parasocial relationship, the goal in this project is to create a robot that you are able to speak with directly. [2]Aside from the releationship you make with the robot, there are multiple reasons to have a self hosted LLM. Without relying on another server you can have more privacy, cost predictability, improve performance and custamization.
+Interacting with this robot would work similarly to talking with an actual living person, allowing you to create a deeper relationship with a LLM.
+[1] Ollama is the open source LLM that the project uses to interface with the world. Ollama lets you download, run, and manage LLM's allowing you to self host the model directly onto your computer.
+For this project Ollama will run entirely  on a Raspberry Pi 5 using Python to store information, prompt the chatbot, and find out who is speaking. The Raspberry PI will also talk to a phone using web sockets to take in information from a phones microphone, and output information through a phones screen and speaker. The main challenges in this project will be using DSP to create a function that is able to detect/differentiate between different voices.[4] When intaking speech the frequencey's that we care about the most are 500-8k Hz, with non tonal languanges(like english) we can focus down onto the frequencey that are going to be heard like 2k-4k Hz. 
 
 # Methodology
 Explain in detail how you approached and solved the problem.
 
-The process begins with speaking into the mircophone of the phone, the audio file travels from a web socket to the Raspberry PI where it splits into two processes. The first process is speech to text (STT) that will turn the audio words into text and place it into a new chat message. The second process is pitch detection that will find out who is speaking currently and makes a profile and a profile ID. The user ID will be matched into the persons previous conversation. Both paths feed into the system prompt, where it will take the chat history and the new message turning it into one prompt so the model is able to find out who it is talking to. Once the prompt is ready the state node switches from idle to processing and sends the prompt to the LLM Llama. Llama will will generate the answer into a stream with chunks of information, as the chunks are coming out the state of the process is changed to talking, once the process is finished a 'Fin' signal is sent the notify that the response is done. While this process is happening the text is fed into a text accumulator that takes the text and transform them into usable words so the speech of Llama can begin before the response is done. The words are fed into the text to speech (TTS) that turns the words into audio, then there will be some post processing, as well as a signal to the state machine to signal it to go back to idle. The output of the process is then sent back out to the web socket where the phone will play the audio message generated and the phone screen will change to show a face.
-The connections for this project will be a Raspberry pi connected to a power supply. If there was more time or the project was developed further the plan would be to create a fully independant system. The Raspberry PI would have USB connections to a micro phone and speaker aswell as an ESP32 connected to a OLED screen and the PI.  
+The process begins with speaking into the mircophone of the phone, the audio file travels from a web socket to the Raspberry PI where it splits into two processes. The first process is speech to text (STT) that will turn the audio words into text and place it into a new chat message. The second process is pitch detection that will find out who is speaking currently and makes a profile and a profile ID. The user ID will be matched into the persons previous conversation. Both paths feed into the system prompt, where it will take the chat history and the new message turning it into one prompt so the model is able to find out who it is talking to. Once the prompt is ready the state node switches from idle to processing and sends the prompt to the LLM Llama. 
+Llama will will generate the answer into a stream with chunks of information, as the chunks are coming out the state of the process is changed to talking, once the process is finished a 'Fin' signal is sent the notify that the response is done. While this process is happening the text is fed into a text accumulator that takes the text and transform them into usable words so the speech of Llama can begin before the response is done. The words are fed into the text to speech (TTS) that turns the words into audio, then there will be some post processing, as well as a signal to the state machine to signal it to go back to idle. The output of the process is then sent back out to the web socket where the phone will play the audio message generated and the phone screen will change to show a face.
+The connections for this project will be a Raspberry PI connected to a power supply. The PI sends out infromation through a websocket that can be streamed to any device that connects to the internet.
+
+To impliment this you will need two different peices of hardware, a Raspberry PI 5 8 gigs or better, and a device with a screen, microphone, speaker, and able to connect to the PI. 
+
+![PI](images/RPi5-8GB__16699.png)
+
+
+
+
+
 
 Provide sufficient instructions for someone else to reproduce your implementation.
 
 # Results
 
-Present and discuss your results, including relevant figures, plots, or experimental data.
 
-Highlight what worked well and what did not work as expected.
+# Present and discuss your results, including relevant figures, plots, or experimental data.
+In order to differentiate voice between people there has to be an ID attached to each person in the database, to find which person their voice belongs the program takes in the audio and pushes it into a function. The function whois.py filteres the audio signal and then outputs a cleaner audio that we are able to process. In the figures bellow there are visual represenations of filtering the signal of people talking.
 
-Discuss mistakes, challenges, and limitations so others can learn from your experience.
+![FilterTest1](audio_comparison1.png)
+_Figure 1. This image shows test 1 of filtering a signal with 500 - 7k Hz, this test shows audio signal of people talking and different claps_
 
-Compare your results with those reported in the literature, when possible.
+![FilterTest2](audio_comparison2.png) 
+_Figure 2. This image shows test 2 of filtering a signal with 500 - 7k Hz, this test shows regular conversation_
+
+![FilterTest3](audio_comparison3.png) 
+_Figure 3. This image shows test 3 of filtering a signal with 2k to 4k Hz, this test shows regular conversation_
+
+![FilterTest4](images/audio_comparison4.png)
+_Figure 4. This image shows test 4 of filtering a signal with 2k to 4k Hz, this test shows conversation with clapping_
+
+Shown in figures 1 and figure 4 the bandpass filter that was designed is able to block the loud noise works well and during regular conversation the filter is able to filter the signal.
+
+
+# Highlight what worked well and what did not work as expected.
+The order of the filter was a big part of filtering the signal. Intially the filter order was 101 taps, this resulted in unfavorable results. Using the mean squared error (MSE) and the peak signal to noise ratio (PSNR) it can help determine the effect of the filter. [3] The MSE measures the differences between original and filtered signals, the PSNR evaluates the signal quality improvment in dB. Interperating the numbers a lower MSE is usually less distortion and a higher PSNR means clearer sound. Shown in figures 5-7 there are test ran showing the MSE and PSNR of higher and lower order filters.
+
+![Test 101 orders](images/Test2k4k101.png) 
+_Figure 5. This image shows the terminal of the MSE and PSNR with 101 orders._
+
+![Test 11 orders 1](images/Test5-7k11.png) 
+_Figure 6. This image shows the terminal of the MSE and PSNR with 11 orders._
+
+![Test 11 orders 2](images/test5-8k11.png)
+_Figure 7. This image shows the terminal of the MSE and PSNR with 11 orders._
+
+Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of quality improvment, although there is a slight improvment looking at figures 6-7 there is a signicant improvment. The MSE falls to 0.002-0.004 and the PSNR goes up to 20-25 dB of improvment. The increased order did not help as much as I hoped as increaseing the power of the filter did not help. From the literature [3], the filter works best when there is loud enough noise but diminshes if the noise is too load which agrees with our results.
+
+# Discuss mistakes, challenges, and limitations so others can learn from your experience.
+When creating this filter the main challenge was figuring out what the filters corner frequenceys should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequenceys people talk in. [4] In non tonal languages, like english, the only things that matter are constinants, which fall higher than 500 Hz specifically 2k-4k Hz.
+
+# Compare your results with those reported in the literature, when possible.
 
 # Conclusion
 
-Did your solution work as expected?
+# Did your solution work as expected?
 
-Evaluate the quality and effectiveness of your project.
+# Evaluate the quality and effectiveness of your project.
 
-Discuss what is missing and what could be improved.
+In this project the original plan was to interface the Raspberry PI using diffrent peripherals, due to time constraints the plan was shortened by interfacing all of the outputs and inputs through a phone while all the processing was through the PI. The Raspberry PI would have a microphone and speaker connected via USB. The Raspberry PI would also have an OLED screen interfacing with an ESP32 to have a visual response when the program is listening, responding, thinking ect. This would allow the process to be free of any internect and websocket connections allowing the LLM do do all the processing, hearing, speaking all in one box. 
+If this project was continued there would be a couple changes that could improve the program. Currently the program is dependent on a couple of function due to time restrains. With more time the functions and libraries can be removed and new ones can be created personalized specefically for this process. This would allow for more freedom and accuracey. For example, during the filtering of the signal, the function 'lfilter' which convolutes the signal by the given paramters. Using our own convolution would allow for more freedom but this funciton still allows for you to build your own filter. 
+Another change that could have been implimented is giving the LLM a personality that is able to interact with people differenlty based on who you are, this would also let us model a 3D printed body for the PI and the periphreals to be housed, this would protect the components and give a physical object to speak to rather than just a screen. This personality would have a database of information of different people that the program can refer to when it recongizes who is speaking, once the person is detected the database would be appended to the prompt given to the LLM and would be able to understand who is speaking.
+
 
 Explain what you would do differently if you continued working on the project.
 
 # References
 
 Include all references cited in your report.
-
-
-
-
-
+[1] https://docs.ollama.com/quickstart
+[2] https://towardsdatascience.com/self-hosting-your-first-llm/
+[3] https://medium.com/@sudikshasawant31/audio-signal-filtering-using-fir-low-pass-filter-in-python-6024e60e2fcb
+[4] https://www.dpamicrophones.com/mic-university/background-knowledge/facts-about-speech-intelligibility/
+[5] https://www.firetail.ai/ai-breach-tracker
 
 
