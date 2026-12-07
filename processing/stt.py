@@ -2,7 +2,6 @@
 Convert speech to text using public model
 """
 
-import numpy as np
 import sherpa_onnx
 from pathlib import Path
 from audiodata import AudioData

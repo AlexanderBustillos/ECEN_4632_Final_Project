@@ -25,7 +25,7 @@ async def websocket_endpoint(websocket: WebSocket):
 
             text = stt.feed(ad)
 
-            print(stt.is_talking)
+            # print(stt.is_talking)
             if (text is not None):
                 print(text)
 

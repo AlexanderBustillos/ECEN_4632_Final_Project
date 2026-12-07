@@ -1,7 +1,7 @@
 import * as face from "./face.js";
 import audio_processor from "./audio_processor.js?url";
 
-const host = "ws://100.70.200.120:8080/ws";
+const host = "ws://10.143.151.250:8080/ws";
 
 async function main() {
     let stream: MediaStream;
