@@ -51,8 +51,8 @@ class STT:
 
         # Return iff user stopped speaking
         if (self.recognizer.is_endpoint(self.stream)):
+            self.reset()
             if (result):
-                self.reset()
                 return result
 
         return None

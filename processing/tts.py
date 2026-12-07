@@ -35,8 +35,13 @@ class TTS():
         # Chop off last (possibly incomplete) word
         if (not final):
             i = full.rfind(" ") # Get index of final space char
-            self.last = full[i+1:] # 
-            full = full[:i]
+
+            if (i >= 0):
+                self.last = full[i+1:] # 
+                full = full[:i]
+            else:
+                self.last = full
+                full = ""
 
         with tempfile.NamedTemporaryFile(suffix=".wav") as tmp:
             path = tmp.name

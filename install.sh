@@ -24,3 +24,9 @@
     rm -r sherpa-onnx-streaming-zipformer-en-2023-06-26.tar.bz2 sherpa-onnx-streaming-zipformer-en-2023-06-26
 
 )
+
+(
+    cd processing/3dspeaker
+
+    wget https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx 
+)

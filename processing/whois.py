@@ -1,17 +1,39 @@
 import numpy as np
+import scipy.signal as signal
+from scipy.io import wavfile
+from sklearn.metrics.pairwise import cosine_similarity
+import matplotlib.pyplot as plt
+import math
+import sherpa_onnx
 from dataclasses import dataclass
 from audiodata import AudioData
+from pathlib import Path
 
-import matplotlib.pyplot as plt
+THRESHOLD_NOISE = 1e-3
+
+# IIR filter corner frequencies
+F_PASS = 2000
+F_STOP = 4000
 
 """
 Module used to determine who is
 speaking based on vocal intonation
 """
 
+# Initialize person-detection speech extractor
+extractor = sherpa_onnx.SpeakerEmbeddingExtractor(
+    sherpa_onnx.SpeakerEmbeddingExtractorConfig(
+        model="./3dspeaker/3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx",
+        num_threads=2,
+        debug=False
+    )
+)
+manager = sherpa_onnx.SpeakerEmbeddingManager(extractor.dim)
+manager_embeddings: dict[str, np.ndarray] = {}
+
 @dataclass
 class Whoami:
-    id: int = -1
+    name: str = ""
     score: float = 0
 
     def valid(self) -> bool:
@@ -23,6 +45,106 @@ class Whoami:
         
 
         return self.score != 0
+
+def FIR_filter(fpass, fstop, fs, num):
+    """Create a FIR filter
+
+    Arguments:
+        fpass: The passband frequency
+        fstop: The stopband frequency
+        fs: The sampling frequency
+        num: The order of the filter
+
+    Returns:
+        A FIR filter
+    """
+    nyquist = fs / 2
+
+    bands = [0, fpass, fstop, nyquist]
+    desired = [1, 0]
+    order = signal.remez(num, bands, desired, fs=fs)
+    return order
+
+def apply_filter(audio, order):
+    """Apply a FIR filter
+
+    Arguments:
+        audio: The audio to filter
+        Order: The filter to apply
+
+    Returns:
+        The filtered audio
+    """
+
+    return AudioData(signal.lfilter(order, 1.0, audio.y), audio.fs)
+
+def mse_psnr(original, filtered):
+    """Compute the mean squared error and peak signal-to-noise ratio between two signals
+
+    Arguments:
+        original: The original signal
+        filtered: The filtered signal
+
+    Returns:
+        A tuple containing the mean squared error and peak signal-to-noise ratio
+    """
+    min_len = min(len(original), len(filtered))
+    original = original[:min_len]
+    filtered = filtered[:min_len]
+    mse = np.mean((original - filtered) ** 2)
+    if mse == 0:
+        psnr = float('inf')
+    else:
+        psnr = 20 * math.log10(np.max(np.abs(original)) / math.sqrt(mse))
+    return mse, psnr
+
+def get_embedding(audio: AudioData) -> np.ndarray | None:
+    stream = extractor.create_stream()
+    stream.accept_waveform(
+        sample_rate = audio.fs,
+        waveform = audio.y
+    )
+    stream.input_finished()
+
+    # Not ready...
+    if not extractor.is_ready(stream):
+        return None
+
+    return np.array(extractor.compute(stream))
+
+def get_speaker(audio: AudioData, threshold = -1) -> Whoami:
+    embedding = get_embedding(audio)
+
+    if (embedding is None):
+        return Whoami()
+
+    best_name = None
+    best_score = threshold
+
+    for name in manager.all_speakers:
+
+        # Ignore invalid names
+        # How did you get here!?
+        if (not (name in manager_embeddings)):
+            continue
+
+        reference = manager_embeddings[name]
+
+        score = cosine_similarity(
+            embedding.reshape(1, -1),
+            reference.reshape(1, -1)
+        )
+
+        print(f"{name}: {score}")
+
+        if (score > best_score):
+            best_score = score
+            best_name = name
+
+    if (best_name is not None):
+        return Whoami(best_name, best_score)
+    else:
+        return Whoami()
 
 def whois(audio: AudioData) -> Whoami:
     """ Determine who is speaking in a clip of audio
@@ -40,43 +162,48 @@ def whois(audio: AudioData) -> Whoami:
     frequency domain of the audio signal, which can be used to identify voices
     Then we can match the voices and have a certain thershold before we determine
     it is good enough."""
-    size = int (audio.fs * 0.1)  # 100ms window
-    count = len(audio.y) // size
-    chunks = np.array_split(audio.y, count)
+    originalAudio = audio.copy()
 
-    # Keep only the loud chunks
-    loudness = np.abs(chunks).mean(axis=1)
-    chunks = chunks[loudness > .5 * loudness.mean()]
+    order = FIR_filter(F_PASS, F_STOP, audio.fs, 11)
+    audio = apply_filter(audio, order)
 
-    # Compute FFT of each chunk and average them
-    spectrum = np.abs(np.fft.fft(chunks, axis=1)).mean(axis=0)
-    freq = np.fft.fftfreq(size, 1/audio.fs)
+    filterAudio = audio.copy()
 
-    # smooth the spectrum using a moving average
-    window_size = 5
-    spectrum = np.convolve(spectrum, np.ones(window_size)/window_size, mode='same')
+    # mse, psnr = mse_psnr(OriginalAudio.y, FilterAudio.y)
 
-    # group into bands to cover the speaking range
-    edges = np.linspace(100, 4000, 21)
-    bands = np.digitize(freq, edges)
+    return get_speaker(
+        filterAudio,
+        threshold = 0.2
+    )
 
-    # normalize so volume doesnt matter
-    bands = np.logs(bands + 1e-10) # avoid log(0)
-    bands -= bands.mean()
-    
-    print(f"bands: {bands}")
+def enroll_speaker(name: str, dir: Path) -> bool:
+    print(f"Processing embeddings for speaker \"{name}\"")
+    embeddings = []
 
-    return Whoami(id=1, score=bands.mean())  # Placeholder
+    # Read all given recordings
+    for file in dir.iterdir():
+        sample_rate, audio = wavfile.read(file)
+        ad = AudioData(audio, sample_rate)
 
-    # Compute FFT of audio
-    # fft = np.fft.fft(audio.y)
-    # f = np.linspace(0, audio.fs, len(audio.y))
+        # Run audio through filter
+        order = FIR_filter(F_PASS, F_STOP, ad.fs, 11)
+        ad = apply_filter(ad, order)
 
-    # plt.plot(f, np.abs(fft), lw=0.1)
-    # plt.specgram(audio.y, Fs=audio.fs)
-    # plt.title("Audio FFT")
-    # plt.xlabel("Frequency (Hz)")
-    # plt.ylabel("Amplitude")
-    # plt.savefig("./figure.png", dpi=400)
+        embedding = get_embedding(ad)
 
-    # print(audio)
+        if (embedding is not None):
+            embeddings.append(embedding)
+
+    if (len(embeddings) == 0):
+        print(" : No usable recordings")
+        return False
+
+    avg = np.mean(embeddings, axis=0)
+
+    if (not manager.add(name, avg)):
+        print(" : Unable to register...")
+        return False
+
+    # Cache embeddings
+    manager_embeddings[name] = avg
+    return True

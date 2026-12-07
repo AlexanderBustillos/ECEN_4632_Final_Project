@@ -2,8 +2,11 @@ import * as face from "./face.js";
 import audio_processor from "./audio_processor.js?url";
 import { PCMPlayer } from "./pcmPlayer.js";
 
-const audioHost = "ws://10.143.151.250:8080/audio";
-const displayHost = "ws://10.143.151.250:8080/disp";
+const HOST = "ws://100.70.200.120:8080";
+const AUDIO_PATH = "audio";
+const DISPLAY_PATH = "disp";
+
+const player = new PCMPlayer(22050);
 
 async function main() {
     let stream: MediaStream | null = null;
@@ -26,11 +29,10 @@ async function main() {
 
     // Initialize audio websocket
     try {
-        audioSok = new WebSocket(audioHost);
+        audioSok = new WebSocket(`${HOST}/${AUDIO_PATH}`);
         audioSok.binaryType = "arraybuffer";
 
-        const player = new PCMPlayer(22050);
-        audioSok.addEventListener("message", playPCM.bind(null, player));
+        audioSok.addEventListener("message", playPCM);
 
         await new Promise((res, rej) => {
             audioSok.addEventListener("open", res, { once: true });
@@ -87,7 +89,7 @@ async function initDisplay() {
 
     // Initialize display websocket
     try {
-        displaySok = new WebSocket(displayHost);
+        displaySok = new WebSocket(`${HOST}/${DISPLAY_PATH}`);
 
         await new Promise((res, rej) => {
             displaySok.addEventListener("open", res, { once: true });
@@ -102,7 +104,7 @@ async function initDisplay() {
 }
 
 // Play raw received PCM audio from server
-async function playPCM(player: PCMPlayer, msg: MessageEvent) {
+async function playPCM(msg: MessageEvent) {
     player.feed(new Uint8Array(msg.data as ArrayBuffer));
 }
 
@@ -121,6 +123,10 @@ function updateDisplay(msg: MessageEvent) {
         return;
 
     face.show(parsed.face);
+
+    if (parsed.face.startsWith("wake_")) {
+        player.cancel();
+    }
 }
 
 main();
