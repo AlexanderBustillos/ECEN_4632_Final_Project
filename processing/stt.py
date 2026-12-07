@@ -17,9 +17,9 @@ class STT:
 
         # Initialize recognizer
         self.recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
-            encoder=str(Path.joinpath(model_dir, "encoder-epoch-99-avg-1-chunk-16-left-128.int8.onnx")),
+            encoder=str(Path.joinpath(model_dir, "encoder-epoch-99-avg-1-chunk-16-left-128.onnx")),
             decoder=str(Path.joinpath(model_dir, "decoder-epoch-99-avg-1-chunk-16-left-128.onnx")),
-            joiner=str(Path.joinpath(model_dir, "joiner-epoch-99-avg-1-chunk-16-left-128.int8.onnx")),
+            joiner=str(Path.joinpath(model_dir, "joiner-epoch-99-avg-1-chunk-16-left-128.onnx")),
             tokens=str(Path.joinpath(model_dir, "tokens.txt")),
             num_threads=2,
             sample_rate=fs,
