@@ -10,4 +10,4 @@
 8. Attach to chatbot (???)
 
 Visualization of the plan is shown below.
-![Project Plan](images/PlanProject.png)
+![Project Plan](images/ProjectPlan.png)
