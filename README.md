@@ -6,7 +6,7 @@ Authors: Nicholas Toutges, Alexander Bustillos
 Adress: https://github.com/AlexanderBustillos/ECEN_4632_Final_Project
 
 # Introduction
-People use large language models every day to interact with their lives, work, and personal projects. To further the parasocial relationship, the goal in this project is to create a robot that you are able to speak with directly. [2]Aside from the releationship you make with the robot, there are multiple reasons to have a self hosted LLM. Without relying on another server you can have more privacy, cost predictability, improve performance and custamization.
+People use large language models every day to interact with their lives, work, and personal projects. To further the para-social relationship, the goal in this project is to create a robot that you are able to speak with directly. [2]Aside from the relationship you make with the robot, there are multiple reasons to have a self hosted LLM. Without relying on another server you can have more privacy, cost predictability, improve performance and customization. [5] Currently there are a lot of data breaches that make the information about you and the information you share with a LLM vulnerable to anyone that wants it.
 Interacting with this robot would work similarly to talking with an actual living person, allowing you to create a deeper relationship with a LLM.
 [1] Ollama is the open source LLM that the project uses to interface with the world. Ollama lets you download, run, and manage LLM's allowing you to self host the model directly onto your computer.
 For this project Ollama will run entirely  on a Raspberry Pi 5 using Python to store information, prompt the chatbot, and find out who is speaking. The Raspberry PI will also talk to a phone using web sockets to take in information from a phones microphone, and output information through a phones screen and speaker. The main challenges in this project will be using DSP to create a function that is able to detect/differentiate between different voices.[4] When intaking speech the frequencey's that we care about the most are 500-8k Hz, with non tonal languanges(like english) we can focus down onto the frequencey that are going to be heard like 2k-4k Hz. 
@@ -30,7 +30,7 @@ To implement this you will need two different peices of hardware, a Raspberry PI
 4. Download the STT model...
 
 5. Install Ollama's latest model that is suited for the PI.
-'curl -fsSL https://ollama.com/install.sh | sh'
+'curl -fsSL http://ollama.com/install.sh | sh'
 ollama run llama3:latest
 
 7. Setup the web interface...
@@ -78,13 +78,14 @@ _Figure 7. This image shows the terminal of the MSE and PSNR with 11 orders._
 Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of quality improvment, although there is a slight improvment looking at figures 6-7 there is a signicant improvment. The MSE falls to 0.002-0.004 and the PSNR goes up to 20-25 dB of improvment. The increased order did not help as much as I hoped as increaseing the power of the filter did not help. From the literature [3], the filter works best when there is loud enough noise but diminshes if the noise is too load which agrees with our results.
 
 # Discuss mistakes, challenges, and limitations so others can learn from your experience.
-When creating this filter the main challenge was figuring out what the filters corner frequenceys should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequenceys people talk in. [4] In non tonal languages, like english, the only things that matter are constinants, which fall higher than 500 Hz specifically 2k-4k Hz.
+When creating this filter the main challenge was figuring out what the filters corner frequency's should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequency's people talk in. [4] In non tonal languages, like english, the only things that matter are consonants, which fall higher than 500 Hz specifically 2k-4k Hz. It is important to research nuanced things that can give you an advantage when working on projects, this allowed the filter to target a specific range. 
+Another challenge was ... 
 
 
 # Conclusion
 
 # Did your solution work as expected?
-
+Partly. 
 # Evaluate the quality and effectiveness of your project.
 
 In this project the original plan was to interface the Raspberry PI using diffrent peripherals, due to time constraints the plan was shortened by interfacing all of the outputs and inputs through a phone while all the processing was through the PI. The Raspberry PI would have a microphone and speaker connected via USB. The Raspberry PI would also have an OLED screen interfacing with an ESP32 to have a visual response when the program is listening, responding, thinking ect. This would allow the process to be free of any internect and websocket connections allowing the LLM do do all the processing, hearing, speaking all in one box. 
