@@ -9,5 +9,5 @@
 (
     cd interface
     vite build
-    vite preview --port 5173
+    vite preview --host --port 5173
 )
