@@ -41,11 +41,13 @@ ollama run llama3:latest
 The browser will only allow microphone access on secure pages, with HTTP it will consider the web page unsecure.
 In chrome open up 'chrome://flags' and enter the IP adress with into the 'unsafley treat insecure origin as secure'. The IP adress should look like https://(IP):5173. Set the flag to enable and relaunch chrome.
 
+10. Connect to the server and run the code as well as pull up the webpage to interact with the bot
+
 
 # Results
 
+The primary objective of the digital signal processing portion of this project was to create a bandpass filter capable of reducing noise in recorded speech while keeping the frequencies necessary for voice recognition. The audio was processed using the whois.py function, which filters the input signal. Tests were conducted using different frequency ranges and filter orders to evaluate the effectiveness of the filtering process.
 
-# Present and discuss your results, including relevant figures, plots, or experimental data.
 In order to differentiate voice between people there has to be an ID attached to each person in the database, to find which person their voice belongs the program takes in the audio and pushes it into a function. The function whois.py filteres the audio signal and then outputs a cleaner audio that we are able to process. In the figures bellow there are visual represenations of filtering the signal of people talking.
 
 ![FilterTest1](audio_comparison1.png)
@@ -62,8 +64,6 @@ _Figure 4. This image shows test 4 of filtering a signal with 2k to 4k Hz, this 
 
 Shown in figures 1 and figure 4 the bandpass filter that was designed is able to block the loud noise works well and during regular conversation the filter is able to filter the signal.
 
-
-# Highlight what worked well and what did not work as expected.
 The order of the filter was a big part of filtering the signal. Intially the filter order was 101 taps, this resulted in unfavorable results. Using the mean squared error (MSE) and the peak signal to noise ratio (PSNR) it can help determine the effect of the filter. [3] The MSE measures the differences between original and filtered signals, the PSNR evaluates the signal quality improvment in dB. Interperating the numbers a lower MSE is usually less distortion and a higher PSNR means clearer sound. Shown in figures 5-7 there are test ran showing the MSE and PSNR of higher and lower order filters.
 
 ![Test 101 orders](images/Test2k4k101.png) 
@@ -77,21 +77,21 @@ _Figure 7. This image shows the terminal of the MSE and PSNR with 11 orders._
 
 Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of quality improvment, although there is a slight improvment looking at figures 6-7 there is a signicant improvment. The MSE falls to 0.002-0.004 and the PSNR goes up to 20-25 dB of improvment. The increased order did not help as much as I hoped as increaseing the power of the filter did not help. From the literature [3], the filter works best when there is loud enough noise but diminshes if the noise is too load which agrees with our results.
 
-# Discuss mistakes, challenges, and limitations so others can learn from your experience.
 When creating this filter the main challenge was figuring out what the filters corner frequency's should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequency's people talk in. [4] In non tonal languages, like english, the only things that matter are consonants, which fall higher than 500 Hz specifically 2k-4k Hz. It is important to research nuanced things that can give you an advantage when working on projects, this allowed the filter to target a specific range. 
-Another challenge was ... 
+
+Overall, the experiments shows that selecting an appropriate frequency range and filter order was more important than making the order more complex. The 2000–4000 Hz frequency range showed a cleaner speech signal than the 500–7000 Hz range in the tested recordings. These results helped the use of frequency filtering as a stage for improving speech input to a voice recognition system.
 
 
 # Conclusion
 
-# Did your solution work as expected?
-Partly. 
-# Evaluate the quality and effectiveness of your project.
+The goal of this project was to develop system using a Raspberry Pi, digital signal processing, voice recognition, and a locally hosted large language model. The project explored how audio filtering could improve speech input while integrating speech-to-text, speaker identification, text generation, and text-to-speech into a pipeline. Although the original goal of creating a fully self-contained physical robot was not completely achieved, the project demonstrated the feasibility of combining these technologies through a Raspberry Pi and a web-based interface.
+The results showed that the audio filtering process was able to reduce unwanted noise and produce a cleaner signal for speech processing. By comparing different frequency ranges, the 2000–4000 Hz filter was found to provide better noise reduction than the wider 500–7000 Hz filter during the tested recordings. Additionally, reducing the filter order from 101 taps to 11 taps heped in lower MSE and higher PSNR values. This showed that a simpler filter could produce better measured results than a more complex filter.
 
 In this project the original plan was to interface the Raspberry PI using diffrent peripherals, due to time constraints the plan was shortened by interfacing all of the outputs and inputs through a phone while all the processing was through the PI. The Raspberry PI would have a microphone and speaker connected via USB. The Raspberry PI would also have an OLED screen interfacing with an ESP32 to have a visual response when the program is listening, responding, thinking ect. This would allow the process to be free of any internect and websocket connections allowing the LLM do do all the processing, hearing, speaking all in one box. 
 If this project was continued there would be a couple changes that could improve the program. Currently the program is dependent on a couple of function due to time restrains. With more time the functions and libraries can be removed and new ones can be created personalized specefically for this process. This would allow for more freedom and accuracey. For example, during the filtering of the signal, the function 'lfilter' which convolutes the signal by the given paramters. Using our own convolution would allow for more freedom but this funciton still allows for you to build your own filter. 
 Another change that could have been implimented is giving the LLM a personality that is able to interact with people differenlty based on who you are, this would also let us model a 3D printed body for the PI and the periphreals to be housed, this would protect the components and give a physical object to speak to rather than just a screen. This personality would have a database of information of different people that the program can refer to when it recongizes who is speaking, once the person is detected the database would be appended to the prompt given to the LLM and would be able to understand who is speaking.
 
+In conclusion, the project partially achieved its original objective while showed the  application of DSP in a system. The experiments showed that careful filter design can improve speech signal quality, while the integration of local speech processing and an LLM shows a grounds for a more interactive and privacy focused system. The project also highlighted the challenges of integrating multiple software components and hardware interfaces into a real-time application.
 
 # References
 
