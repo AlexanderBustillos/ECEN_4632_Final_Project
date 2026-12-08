@@ -12,22 +12,35 @@ Interacting with this robot would work similarly to talking with an actual livin
 For this project Ollama will run entirely  on a Raspberry Pi 5 using Python to store information, prompt the chatbot, and find out who is speaking. The Raspberry PI will also talk to a phone using web sockets to take in information from a phones microphone, and output information through a phones screen and speaker. The main challenges in this project will be using DSP to create a function that is able to detect/differentiate between different voices.[4] When intaking speech the frequencey's that we care about the most are 500-8k Hz, with non tonal languanges(like english) we can focus down onto the frequencey that are going to be heard like 2k-4k Hz. 
 
 # Methodology
-Explain in detail how you approached and solved the problem.
 
 The process begins with speaking into the mircophone of the phone, the audio file travels from a web socket to the Raspberry PI where it splits into two processes. The first process is speech to text (STT) that will turn the audio words into text and place it into a new chat message. The second process is pitch detection that will find out who is speaking currently and makes a profile and a profile ID. The user ID will be matched into the persons previous conversation. Both paths feed into the system prompt, where it will take the chat history and the new message turning it into one prompt so the model is able to find out who it is talking to. Once the prompt is ready the state node switches from idle to processing and sends the prompt to the LLM Llama. 
 Llama will will generate the answer into a stream with chunks of information, as the chunks are coming out the state of the process is changed to talking, once the process is finished a 'Fin' signal is sent the notify that the response is done. While this process is happening the text is fed into a text accumulator that takes the text and transform them into usable words so the speech of Llama can begin before the response is done. The words are fed into the text to speech (TTS) that turns the words into audio, then there will be some post processing, as well as a signal to the state machine to signal it to go back to idle. The output of the process is then sent back out to the web socket where the phone will play the audio message generated and the phone screen will change to show a face.
 The connections for this project will be a Raspberry PI connected to a power supply. The PI sends out infromation through a websocket that can be streamed to any device that connects to the internet.
 
-To impliment this you will need two different peices of hardware, a Raspberry PI 5 8 gigs or better, and a device with a screen, microphone, speaker, and able to connect to the PI. 
+To implement this you will need two different peices of hardware, a Raspberry PI 5 8 gigs or better with a power supply and microSD card to flash tothe PI. Then you will need a device with a screen, microphone, speaker, and able to connect to the PI. 
 
 ![PI](images/RPi5-8GB__16699.png)
 
+1. Use the PI Imager to flash an OS onto the PI using the micro SD card. Connect the PI and ...
 
+2. Download the code from the respoistory.
 
+3. Install all the python packages...
 
+4. Download the STT model...
 
+5. Install Ollama's latest model that is suited for the PI.
+'curl -fsSL https://ollama.com/install.sh | sh'
+ollama run llama3:latest
 
-Provide sufficient instructions for someone else to reproduce your implementation.
+7. Setup the web interface...
+
+8. Start the project by opening the terminal to open the python server and web page
+
+9. Connect to your device through the webpage
+The browser will only allow microphone access on secure pages, with HTTP it will consider the web page unsecure.
+In chrome open up 'chrome://flags' and enter the IP adress with into the 'unsafley treat insecure origin as secure'. The IP adress should look like https://(IP):5173. Set the flag to enable and relaunch chrome.
+
 
 # Results
 
@@ -67,7 +80,6 @@ Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of
 # Discuss mistakes, challenges, and limitations so others can learn from your experience.
 When creating this filter the main challenge was figuring out what the filters corner frequenceys should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequenceys people talk in. [4] In non tonal languages, like english, the only things that matter are constinants, which fall higher than 500 Hz specifically 2k-4k Hz.
 
-# Compare your results with those reported in the literature, when possible.
 
 # Conclusion
 
@@ -79,8 +91,6 @@ In this project the original plan was to interface the Raspberry PI using diffre
 If this project was continued there would be a couple changes that could improve the program. Currently the program is dependent on a couple of function due to time restrains. With more time the functions and libraries can be removed and new ones can be created personalized specefically for this process. This would allow for more freedom and accuracey. For example, during the filtering of the signal, the function 'lfilter' which convolutes the signal by the given paramters. Using our own convolution would allow for more freedom but this funciton still allows for you to build your own filter. 
 Another change that could have been implimented is giving the LLM a personality that is able to interact with people differenlty based on who you are, this would also let us model a 3D printed body for the PI and the periphreals to be housed, this would protect the components and give a physical object to speak to rather than just a screen. This personality would have a database of information of different people that the program can refer to when it recongizes who is speaking, once the person is detected the database would be appended to the prompt given to the LLM and would be able to understand who is speaking.
 
-
-Explain what you would do differently if you continued working on the project.
 
 # References
 
