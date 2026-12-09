@@ -7,6 +7,14 @@
 
 (
     cd processing
+
+    # Create virtual environment
+    if ! [ -d .venv ]; then
+        python3 -m venv .venv
+    fi
+
+    # Activate virtual environment
+    . .venv/bin/activate
     pip install -r requirements.txt
 )
 
