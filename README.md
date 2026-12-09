@@ -152,4 +152,8 @@ In conclusion, the project partially achieved its original objective while showe
 [4] DPA Microphones, “Facts About Speech Intelligibility,” Mic University. [Online]. https://www.dpamicrophones.com/mic-university/background-knowledge/facts-about-speech-intelligibility/
 [5] FireTail, “AI Incident Tracker: AI Breaches and Incidents.” [Online]. https://www.firetail.ai/ai-breach-tracker
 
+# Presentation
+
+![Presentation](images/FinalProjectPresentation.pdf)
+
 
