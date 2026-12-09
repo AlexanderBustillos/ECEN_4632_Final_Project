@@ -105,19 +105,19 @@ In order to differentiate voice between people there has to be an ID attached to
 
 ![FilterTest1](audio_comparison1.png)
 
-_Figure 1. This image shows test 1 of filtering a signal with 500 - 7k Hz, this test shows audio signal of people talking and different claps_
+_Figure 1. Test 1 of filtering a signal with 500 - 7k Hz, this test shows audio signal of people talking and different claps_
 
 ![FilterTest2](audio_comparison2.png)
 
-_Figure 2. This image shows test 2 of filtering a signal with 500 - 7k Hz, this test shows regular conversation_
+_Figure 2. Test 2 of filtering a signal with 500 - 7k Hz, this test shows regular conversation_
 
 ![FilterTest3](audio_comparison3.png)
 
-_Figure 3. This image shows test 3 of filtering a signal with 2k to 4k Hz, this test shows regular conversation_
+_Figure 3. Test 3 of filtering a signal with 2k to 4k Hz, this test shows regular conversation_
 
 ![FilterTest4](images/audio_comparison4.png)
 
-_Figure 4. This image shows test 4 of filtering a signal with 2k to 4k Hz, this test shows conversation with clapping_
+_Figure 4. Test 4 of filtering a signal with 2k to 4k Hz, this test shows conversation with clapping_
 
 Shown in figures 1 and figure 4 the bandpass filter that was designed is able to block the loud noise works well and during regular conversation the filter is able to filter the signal.
 
@@ -125,15 +125,15 @@ The order of the filter was a big part of filtering the signal. Initially the fi
 
 ![Test 101 orders](images/Test2k4k101.png)
 
-_Figure 5. This image shows the terminal of the MSE and PSNR with 101 orders._
+_Figure 5. MSE and PSNR with 101 orders._
 
 ![Test 11 orders 1](images/Test5-7k11.png)
 
-_Figure 6. This image shows the terminal of the MSE and PSNR with 11 orders._
+_Figure 6. MSE and PSNR with 11 orders._
 
 ![Test 11 orders 2](images/test5-8k11.png)
 
-_Figure 7. This image shows the terminal of the MSE and PSNR with 11 orders._
+_Figure 7. MSE and PSNR with 11 orders._
 
 Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of quality improvement, although there is a slight improvement looking at figures 6-7 there is a significant improvement. The MSE falls to 0.002-0.004 and the PSNR goes up to 20-25 dB of improvement. The increased order did not help as much as I hoped as increasing the power of the filter did not help. From the literature [3], the filter works best when there is loud enough noise but diminishes if the noise is too load which agrees with our results.
 
