@@ -79,7 +79,7 @@ Looking at figure 5 the value of the MSE is 0.01-0.02 and the PSNR is 5-14 dB of
 
 When creating this filter the main challenge was figuring out what the filters corner frequency's should be. Casting a wide net of values from 100-8k Hz captured all of the random noise that the microphone would pick up, this made the signal very noisy and hard to work with. Looking at the figure 2 and figure 3 its easy to see that the bandpass filter going through 500-7k Hz picks up more noise while the filter going through 2k-4k picks up less noise and gives us a cleaner signal to work with. This matches with what the literature says about frequency's people talk in. [4] In non tonal languages, like english, the only things that matter are consonants, which fall higher than 500 Hz specifically 2k-4k Hz. It is important to research nuanced things that can give you an advantage when working on projects, this allowed the filter to target a specific range. 
 
-Overall, the experiments shows that selecting an appropriate frequency range and filter order was more important than making the order more complex. The 2000–4000 Hz frequency range showed a cleaner speech signal than the 500–7000 Hz range in the tested recordings. These results helped the use of frequency filtering as a stage for improving speech input to a voice recognition system.
+Overall, the experiments shows that selecting an appropriate frequency range and filter coefficients was more important than making the order more complex. The 2000–4000 Hz frequency range showed a cleaner speech signal than the 500–7000 Hz range in the tested recordings. These results helped the use of frequency filtering as a stage for improving speech input to a voice recognition system.
 
 
 # Conclusion
@@ -96,11 +96,10 @@ In conclusion, the project partially achieved its original objective while showe
 
 # References
 
-Include all references cited in your report.
-[1] https://docs.ollama.com/quickstart
-[2] https://towardsdatascience.com/self-hosting-your-first-llm/
-[3] https://medium.com/@sudikshasawant31/audio-signal-filtering-using-fir-low-pass-filter-in-python-6024e60e2fcb
-[4] https://www.dpamicrophones.com/mic-university/background-knowledge/facts-about-speech-intelligibility/
-[5] https://www.firetail.ai/ai-breach-tracker
+[1] Ollama, “Quickstart,” Ollama Documentation. [Online]. https://docs.ollama.com/quickstart
+[2] Towards Data Science, “Self Hosting Your First LLM.” [Online]. https://towardsdatascience.com/self-hosting-your-first-llm/
+[3] S. Sawant, “Audio Signal Filtering Using FIR Low-Pass Filter in Python,” https://medium.com/@sudikshasawant31/audio-signal-filtering-using-fir-low-pass-filter-in-python-6024e60e2fcb
+[4] DPA Microphones, “Facts About Speech Intelligibility,” Mic University. [Online]. https://www.dpamicrophones.com/mic-university/background-knowledge/facts-about-speech-intelligibility/
+[5] FireTail, “AI Incident Tracker: AI Breaches and Incidents.” [Online]. https://www.firetail.ai/ai-breach-tracker
 
 
