@@ -119,7 +119,7 @@ _Figure 3. Test 3 of filtering a signal with 2k to 4k Hz, this test shows regula
 
 _Figure 4. Test 4 of filtering a signal with 2k to 4k Hz, this test shows conversation with clapping_
 
-Shown in figures 1 and figure 4 the bandpass filter that was designed is able to block the loud noise works well and during regular conversation the filter is able to filter the signal.
+Shown in figures 1 and figure 4 the bandpass filter that was designed is able to block the loud noise works well and during regular conversation the filter is able to filter the signal. Looking closer at the figures for example 3 and 4 there is a time delay that is apparent in FIR filters, this delay is due to the nature of FIR filters, specifically this is due to the time delay that the signal is given to properly intake the signal.
 
 The order of the filter was a big part of filtering the signal. Initially the filter order was 101 taps, this resulted in unfavorable results. Using the mean squared error (MSE) and the peak signal to noise ratio (PSNR) it can help determine the effect of the filter. [3] The MSE measures the differences between original and filtered signals, the PSNR evaluates the signal quality improvement in dB. Interpreting the numbers a lower MSE is usually less distortion and a higher PSNR means clearer sound. Shown in figures 5-7 there are test ran showing the MSE and PSNR of higher and lower order filters.
 
